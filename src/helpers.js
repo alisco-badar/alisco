@@ -36,7 +36,7 @@ class SqliteStore extends session.Store {
 }
 
 // ---------- Uploads ----------
-const uploadDir = process.env.UPLOAD_DIR || path.join(__dirname, '..', 'uploads');
+const { uploadDir } = require('./paths');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const ALLOWED = {
