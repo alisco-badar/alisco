@@ -1,0 +1,20 @@
+<%- include('../partials/head') %>
+<%- include('../partials/learn_head') %>
+<div class="container learn-layout">
+  <aside><%- include('../partials/outline') %></aside>
+  <div>
+    <div class="card">
+      <div class="row between"><h3 style="margin:0">تقدّمك في الدورة</h3><strong><%= outline.total ? Math.round(outline.doneCount / outline.total * 100) : 0 %>%</strong></div>
+      <div class="progress mt"><span style="width:<%= outline.total ? Math.round(outline.doneCount / outline.total * 100) : 0 %>%"></span></div>
+      <p class="muted small mt">أكملت <%= outline.doneCount %> من <%= outline.total %> درس</p>
+      <% if (next) { %><a class="btn" href="/learn/<%= course.id %>/lessons/<%= next.id %>"><%= outline.doneCount ? 'تابع من حيث توقفت' : 'ابدأ أول درس' %>: <%= next.title %> ←</a><% } %>
+    </div>
+    <div class="card">
+      <h3>📢 إعلانات الدورة</h3>
+      <% if (!announcements.length) { %><p class="muted">لا توجد إعلانات.</p><% } %>
+      <% for (const a of announcements) { %><div style="padding:10px 0;border-bottom:1px solid var(--border)"><strong><%= a.title %></strong> <span class="muted small"><%= fmtDate(a.created_at) %></span><% if (a.body) { %><div class="pre small"><%= a.body %></div><% } %></div><% } %>
+    </div>
+    <% if (course.description) { %><div class="card"><h3>عن الدورة</h3><div class="pre"><%= course.description %></div></div><% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

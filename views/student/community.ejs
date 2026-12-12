@@ -1,0 +1,28 @@
+<%- include('../partials/head') %>
+<%- include('../partials/learn_head') %>
+<div class="container section" style="padding-top:24px;max-width:860px">
+  <div class="card">
+    <form method="post"><%- include('../partials/csrf') %>
+      <label for="body">اطرح سؤالاً أو شارك زملاءك</label>
+      <textarea id="body" name="body" rows="3" required maxlength="4000" placeholder="اكتب هنا..."></textarea>
+      <button class="btn mt">نشر</button>
+    </form>
+  </div>
+  <% if (!posts.length) { %><div class="card"><%- include('../partials/empty', { text: 'لا توجد مشاركات بعد. كن أول من يسأل!', icon: '💬' }) %></div><% } %>
+  <% for (const p of posts) { %>
+    <div class="card">
+      <div class="row between"><div><strong><%= p.user_name %></strong> <% if (p.user_role !== 'student') { %><span class="badge primary"><%= p.user_role === 'admin' ? 'الإدارة' : 'المعلم' %></span><% } %> <span class="muted small"><%= fmtDate(p.created_at, true) %></span></div>
+        <% if (p.user_id === user.id || user.role !== 'student') { %><form method="post" action="/learn/<%= course.id %>/community/<%= p.id %>/delete" data-confirm="حذف المشاركة؟"><%- include('../partials/csrf') %><button class="icon-btn" title="حذف">🗑</button></form><% } %></div>
+      <div class="pre mt"><%= p.body %></div>
+      <% for (const r of p.replies) { %>
+        <div style="border-inline-start:3px solid var(--border);padding-inline-start:12px;margin-top:12px">
+          <div class="row between"><div><strong><%= r.user_name %></strong> <% if (r.user_role !== 'student') { %><span class="badge primary"><%= r.user_role === 'admin' ? 'الإدارة' : 'المعلم' %></span><% } %> <span class="muted small"><%= fmtDate(r.created_at, true) %></span></div>
+            <% if (r.user_id === user.id || user.role !== 'student') { %><form method="post" action="/learn/<%= course.id %>/community/<%= r.id %>/delete" data-confirm="حذف الرد؟"><%- include('../partials/csrf') %><button class="icon-btn" title="حذف">🗑</button></form><% } %></div>
+          <div class="pre"><%= r.body %></div>
+        </div>
+      <% } %>
+      <form method="post" class="row mt"><%- include('../partials/csrf') %><input type="hidden" name="parent_id" value="<%= p.id %>"><input type="text" name="body" placeholder="اكتب رداً..." required class="grow" style="flex:1"><button class="btn sm">رد</button></form>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

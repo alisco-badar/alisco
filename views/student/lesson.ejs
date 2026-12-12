@@ -1,0 +1,48 @@
+<%- include('../partials/head') %>
+<% if (hasAccess) { %><%- include('../partials/learn_head') %><% } %>
+<div class="container learn-layout">
+  <aside><%- include('../partials/outline') %></aside>
+  <div>
+    <% if (!hasAccess) { %><div class="flash info">هذا درس معاينة مجاني. <a href="/courses/<%= course.id %>">اشترك في الدورة</a> للوصول لبقية الدروس.</div><% } %>
+    <h2><%= lesson.title %></h2>
+    <% if (lesson.type === 'video') { %>
+      <% if (video && video.kind === 'iframe') { %>
+        <div class="player"><iframe src="<%= video.src %>" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <% } else if (video && video.kind === 'video') { %>
+        <div class="player"><video src="<%= video.src %>" controls controlsList="nodownload" playsinline oncontextmenu="return false"></video></div>
+      <% } else if (video) { %>
+        <a class="btn" href="<%= video.src %>" target="_blank" rel="noopener">▶ مشاهدة الفيديو</a>
+      <% } else { %><div class="card"><p class="muted">لم يُضَف الفيديو بعد.</p></div><% } %>
+    <% } else if (lesson.type === 'pdf') { %>
+      <% if (lesson.file_path) { %>
+        <iframe class="pdf-frame" src="<%= fileUrl(lesson.file_path) %>"></iframe>
+        <a class="btn secondary mt" href="<%= fileUrl(lesson.file_path) %>" target="_blank" rel="noopener">⬇️ فتح / تحميل الملف</a>
+      <% } else { %><div class="card"><p class="muted">لم يُرفع الملف بعد.</p></div><% } %>
+    <% } else if (lesson.type === 'live') { %>
+      <div class="card center">
+        <div style="font-size:3rem">📡</div>
+        <h3>محاضرة مباشرة</h3>
+        <% if (lesson.live_at) { %><p class="muted">الموعد: <strong><%= fmtDate(lesson.live_at, true) %></strong></p><% } %>
+        <% if (lesson.live_url) { %><a class="btn accent" href="<%= lesson.live_url %>" target="_blank" rel="noopener">انضم إلى المحاضرة</a><% } %>
+        <% if (lesson.video_url) { %><p class="mt">التسجيل متاح:</p><% } %>
+      </div>
+      <% if (video && video.kind === 'iframe') { %><div class="player mt"><iframe src="<%= video.src %>" allowfullscreen></iframe></div><% } %>
+    <% } %>
+    <% if (lesson.content) { %><div class="card mt rich pre"><%= lesson.content %></div><% } %>
+    <% if (lesson.file_path && lesson.type !== 'pdf' && lesson.type !== 'video') { %><a class="btn secondary mt" href="<%= fileUrl(lesson.file_path) %>" target="_blank">📎 المرفق</a><% } %>
+
+    <% if (hasAccess) { %>
+    <div class="card mt row between">
+      <div class="row">
+        <% if (prev) { %><a class="btn secondary sm" href="/learn/<%= course.id %>/lessons/<%= prev.id %>">→ السابق</a><% } %>
+        <% if (next) { %><a class="btn secondary sm" href="/learn/<%= course.id %>/lessons/<%= next.id %>">التالي ←</a><% } %>
+      </div>
+      <form method="post" action="/learn/<%= course.id %>/lessons/<%= lesson.id %>/complete"><%- include('../partials/csrf') %>
+        <% if (next && !done) { %><input type="hidden" name="next" value="<%= next.id %>"><% } %>
+        <button class="btn <%= done ? 'secondary' : '' %>"><%= done ? '✓ مكتمل (إلغاء)' : (next ? 'أكملت الدرس، التالي ←' : 'تحديد كمكتمل ✓') %></button>
+      </form>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

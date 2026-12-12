@@ -1,0 +1,22 @@
+<%- include('../partials/admin_head') %>
+<div class="row between mb"><span class="muted"><%= courses.length %> دورة</span><a class="btn" href="/admin/courses/new">+ دورة جديدة</a></div>
+<div class="card table-wrap" style="padding:0">
+  <% if (!courses.length) { %><%- include('../partials/empty', { text: 'لا توجد دورات. ابدأ بإنشاء دورتك الأولى.', icon: '📚' }) %><% } else { %>
+  <table>
+    <tr><th>الدورة</th><th>المعلم</th><th>المادة / الصف</th><th>السعر</th><th>الدروس</th><th>الطلاب</th><th>الحالة</th><th></th></tr>
+    <% for (const c of courses) { %>
+      <tr>
+        <td><a href="/admin/courses/<%= c.id %>"><strong><%= c.title %></strong></a></td>
+        <td><%= c.teacher_name || '—' %></td>
+        <td class="small"><%= c.subject_name || '—' %><br><span class="muted"><%= c.grade || '' %></span></td>
+        <td><%= c.price > 0 ? c.price + ' ' + settings.currency : 'مجانية' %></td>
+        <td><%= c.lesson_count %></td>
+        <td><a href="/admin/courses/<%= c.id %>/students"><%= c.student_count %></a></td>
+        <td><span class="badge <%= c.published ? 'ok' : 'warn' %>"><%= c.published ? 'منشورة' : 'مسودة' %></span></td>
+        <td class="actions"><a class="btn sm" href="/admin/courses/<%= c.id %>">إدارة</a></td>
+      </tr>
+    <% } %>
+  </table>
+  <% } %>
+</div>
+<%- include('../partials/admin_foot') %>

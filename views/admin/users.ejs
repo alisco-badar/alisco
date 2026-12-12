@@ -1,0 +1,24 @@
+<%- include('../partials/admin_head') %>
+<% const label = { student: 'طالب', teacher: 'معلم', admin: 'مدير' }[role]; %>
+<div class="row between mb">
+  <form class="row" method="get"><input type="hidden" name="role" value="<%= role %>"><input type="search" name="q" value="<%= q %>" placeholder="بحث بالاسم أو البريد أو الهاتف" style="width:280px"><button class="btn secondary">بحث</button></form>
+  <a class="btn" href="/admin/users/new?role=<%= role %>">+ إضافة <%= label %></a>
+</div>
+<div class="card table-wrap" style="padding:0">
+  <% if (!users.length) { %><%- include('../partials/empty', { text: 'لا يوجد مستخدمون.', icon: '👤' }) %><% } else { %>
+  <table>
+    <tr><th>الاسم</th><th>البريد</th><th>الهاتف</th><% if (role === 'student') { %><th>الصف</th><th>الدورات</th><% } else if (role === 'teacher') { %><th>دوراته</th><% } %><th>التسجيل</th><th>الحالة</th><th></th></tr>
+    <% for (const u of users) { %>
+      <tr>
+        <td><a href="/admin/users/<%= u.id %>"><strong><%= u.name %></strong></a></td>
+        <td dir="ltr" style="text-align:end"><%= u.email %></td><td dir="ltr" style="text-align:end"><%= u.phone || '' %></td>
+        <% if (role === 'student') { %><td><%= u.grade || '' %></td><td><%= u.courses %></td><% } else if (role === 'teacher') { %><td><%= u.teaching %></td><% } %>
+        <td class="small"><%= fmtDate(u.created_at) %></td>
+        <td><span class="badge <%= u.active ? 'ok' : 'err' %>"><%= u.active ? 'نشط' : 'موقوف' %></span></td>
+        <td class="actions"><a class="btn sm" href="/admin/users/<%= u.id %>">إدارة</a>
+          <% if (u.id !== user.id) { %><form method="post" action="/admin/users/<%= u.id %>/toggle"><%- include('../partials/csrf') %><button class="btn secondary sm"><%= u.active ? 'إيقاف' : 'تفعيل' %></button></form><% } %></td>
+      </tr>
+    <% } %>
+  </table><% } %>
+</div>
+<%- include('../partials/admin_foot') %>

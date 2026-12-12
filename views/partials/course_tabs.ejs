@@ -1,0 +1,14 @@
+<div class="row between mb">
+  <div class="row">
+    <span class="badge <%= course.published ? 'ok' : 'warn' %>"><%= course.published ? 'منشورة' : 'مسودة' %></span>
+    <a class="small" href="/courses/<%= course.id %>" target="_blank">معاينة صفحة الدورة ↗</a>
+  </div>
+  <form method="post" action="/admin/courses/<%= course.id %>/publish"><%- include('csrf') %><button class="btn sm <%= course.published ? 'secondary' : 'accent' %>"><%= course.published ? 'إخفاء الدورة' : 'نشر الدورة' %></button></form>
+</div>
+<nav class="sub-tabs">
+  <a href="/admin/courses/<%= course.id %>" class="<%= tab === 'content' ? 'active' : '' %>">🎬 الدروس والوحدات</a>
+  <a href="/admin/courses/<%= course.id %>/quizzes" class="<%= tab === 'quizzes' ? 'active' : '' %>">📝 الاختبارات</a>
+  <a href="/admin/courses/<%= course.id %>/assignments" class="<%= tab === 'assignments' ? 'active' : '' %>">✅ الواجبات</a>
+  <a href="/admin/courses/<%= course.id %>/students" class="<%= tab === 'students' ? 'active' : '' %>">👥 الطلاب</a>
+  <a href="/admin/courses/<%= course.id %>/settings" class="<%= tab === 'settings' ? 'active' : '' %>">⚙️ الإعدادات</a>
+</nav>

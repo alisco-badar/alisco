@@ -1,0 +1,7 @@
+<div class="field"><label>العنوان *</label><input name="title" value="<%= a.title || '' %>" required></div>
+<div class="field"><label>الوصف / المطلوب</label><textarea name="description" rows="4"><%= a.description || '' %></textarea></div>
+<div class="grid-3">
+  <div class="field"><label>آخر موعد للتسليم</label><input type="datetime-local" name="due_at" value="<%= isoToLocalInput(a.due_at) %>"></div>
+  <div class="field"><label>الدرجة العظمى</label><input type="number" min="1" name="max_score" value="<%= a.max_score %>"></div>
+  <div class="field"><label>ملف مرفق</label><input type="file" name="file"><% if (a.file_path) { %><div class="hint"><a href="<%= fileUrl(a.file_path) %>" target="_blank">الملف الحالي</a></div><% } %></div>
+</div>

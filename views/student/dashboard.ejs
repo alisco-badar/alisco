@@ -1,0 +1,65 @@
+<%- include('../partials/head') %>
+<div class="container section">
+  <div class="row between mb">
+    <div><h1 style="margin:0">أهلاً <%= user.name.split(' ')[0] %> 👋</h1><div class="muted">هذه لوحتك لمتابعة دوراتك ومذاكرتك.</div></div>
+    <form method="post" action="/redeem" class="row"><%- include('../partials/csrf') %>
+      <input name="code" placeholder="أدخل كود التفعيل" dir="ltr" required style="width:220px"><button class="btn">تفعيل</button>
+    </form>
+  </div>
+  <div class="grid-4 mb">
+    <div class="card kpi"><div class="ico">📚</div><div><b><%= courses.length %></b><span class="muted small">دوراتي</span></div></div>
+    <div class="card kpi"><div class="ico">📈</div><div><b><%= courses.length ? Math.round(courses.reduce((a, c) => a + c.progress, 0) / courses.length) : 0 %>%</b><span class="muted small">متوسط الإنجاز</span></div></div>
+    <div class="card kpi"><div class="ico">📝</div><div><b><%= quizStats.n %></b><span class="muted small">محاولة اختبار</span></div></div>
+    <div class="card kpi"><div class="ico">🏆</div><div><b><%= quizStats.avg != null ? Math.round(quizStats.avg) + '%' : '—' %></b><span class="muted small">متوسط درجاتي</span></div></div>
+  </div>
+  <div class="course-layout">
+    <div>
+      <div class="card">
+        <div class="card-head"><h2>دوراتي</h2><a href="/courses">تصفّح المزيد</a></div>
+        <% if (!courses.length) { %>
+          <%- include('../partials/empty', { text: 'لم تشترك في أي دورة بعد. تصفّح الدورات أو فعّل كوداً.', icon: '📚' }) %>
+        <% } %>
+        <div class="grid-2">
+          <% for (const c of courses) { %>
+            <a class="card" href="/learn/<%= c.id %>" style="color:inherit;margin:0">
+              <div class="row"><span style="font-size:1.8rem"><%= c.subject_icon || '📘' %></span><div class="grow"><strong><%= c.title %></strong><div class="muted small"><%= c.teacher_name || '' %></div></div></div>
+              <div class="progress mt"><span style="width:<%= c.progress %>%"></span></div>
+              <div class="small muted mt">أنجزت <%= c.progress %>%</div>
+            </a>
+          <% } %>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📢 الإعلانات</h3>
+        <% if (!announcements.length) { %><p class="muted">لا توجد إعلانات.</p><% } %>
+        <% for (const a of announcements) { %>
+          <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+            <strong><%= a.title %></strong> <span class="badge"><%= a.course_title || 'عام' %></span>
+            <div class="muted small"><%= fmtDate(a.created_at) %></div>
+            <% if (a.body) { %><div class="pre small mt"><%= a.body %></div><% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>📡 المحاضرات المباشرة القادمة</h3>
+        <% if (!live.length) { %><p class="muted small">لا توجد محاضرات مجدولة.</p><% } %>
+        <ul class="list"><% for (const l of live) { %><li><div><a href="/learn/<%= l.course_id %>/lessons/<%= l.id %>"><%= l.title %></a><div class="muted small"><%= l.course_title %></div></div><span class="badge primary"><%= fmtDate(l.live_at, true) %></span></li><% } %></ul>
+      </div>
+      <div class="card">
+        <h3>✅ واجبات لم تُسلَّم</h3>
+        <% if (!assignments.length) { %><p class="muted small">لا توجد واجبات معلّقة 👏</p><% } %>
+        <ul class="list"><% for (const a of assignments) { const late = a.due_at && new Date(a.due_at) < new Date(); %><li><div><a href="/learn/<%= a.course_id %>/assignments/<%= a.id %>"><%= a.title %></a><div class="muted small"><%= a.course_title %></div></div><% if (a.due_at) { %><span class="badge <%= late ? 'err' : 'warn' %>"><%= fmtDate(a.due_at, true) %></span><% } %></li><% } %></ul>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>🗓️ مهام المذاكرة</h3><a class="small" href="/planner">الكل</a></div>
+        <% if (!tasks.length) { %><p class="muted small">لا توجد مهام. <a href="/planner">أضف خطة مذاكرتك</a></p><% } %>
+        <ul class="list"><% for (const t of tasks) { %><li>
+          <form method="post" action="/planner/<%= t.id %>/toggle" class="row"><%- include('../partials/csrf') %><button class="icon-btn" title="تم">✓</button><span><%= t.title %></span></form>
+          <% if (t.due_date) { %><span class="muted small"><%= t.due_date %></span><% } %></li><% } %></ul>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

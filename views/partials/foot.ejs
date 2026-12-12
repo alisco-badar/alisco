@@ -1,0 +1,19 @@
+</main>
+<footer class="site-footer">
+  <div class="container row between">
+    <div>
+      <strong style="color:#fff"><%= settings.site_name %></strong>
+      <div class="small"><%= settings.tagline %></div>
+      <% if (settings.footer_text) { %><div class="small mt"><%= settings.footer_text %></div><% } %>
+    </div>
+    <div class="small">
+      <% if (settings.contact_whatsapp) { %><div>واتساب: <a href="https://wa.me/<%= settings.contact_whatsapp.replace(/\D/g, '') %>" target="_blank" rel="noopener" dir="ltr"><%= settings.contact_whatsapp %></a></div><% } %>
+      <% if (settings.contact_phone) { %><div>هاتف: <span dir="ltr"><%= settings.contact_phone %></span></div><% } %>
+      <% if (settings.contact_email) { %><div>البريد: <a href="mailto:<%= settings.contact_email %>"><%= settings.contact_email %></a></div><% } %>
+      <div class="mt">© <%= new Date().getFullYear() %> <%= settings.site_name %></div>
+    </div>
+  </div>
+</footer>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

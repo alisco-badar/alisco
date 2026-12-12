@@ -1,0 +1,27 @@
+<%- include('../partials/head') %>
+<div class="container section" style="max-width:820px">
+  <h1>🗓️ خطة المذاكرة</h1>
+  <div class="card">
+    <form method="post" class="row"><%- include('../partials/csrf') %>
+      <input type="text" name="title" placeholder="مثال: مراجعة الوحدة الثانية في الرياضيات" required style="flex:2;min-width:220px">
+      <input type="date" name="due_date" style="flex:1;min-width:150px">
+      <button class="btn">إضافة</button>
+    </form>
+  </div>
+  <div class="card">
+    <% if (!tasks.length) { %><%- include('../partials/empty', { text: 'خطتك فارغة. أضف أول مهمة!', icon: '🗒️' }) %><% } %>
+    <ul class="list">
+      <% for (const t of tasks) { const late = !t.done && t.due_date && t.due_date < new Date().toISOString().slice(0, 10); %>
+        <li style="<%= t.done ? 'opacity:.55' : '' %>">
+          <form method="post" action="/planner/<%= t.id %>/toggle" class="row grow"><%- include('../partials/csrf') %>
+            <button class="dot <%= t.done ? 'done' : '' %>" style="cursor:pointer;background:<%= t.done ? '' : '#fff' %>" title="تبديل"><%= t.done ? '✓' : '' %></button>
+            <span style="<%= t.done ? 'text-decoration:line-through' : '' %>"><%= t.title %></span>
+          </form>
+          <% if (t.due_date) { %><span class="badge <%= late ? 'err' : '' %>"><%= t.due_date %></span><% } %>
+          <form method="post" action="/planner/<%= t.id %>/delete"><%- include('../partials/csrf') %><button class="icon-btn" title="حذف">🗑</button></form>
+        </li>
+      <% } %>
+    </ul>
+  </div>
+</div>
+<%- include('../partials/foot') %>

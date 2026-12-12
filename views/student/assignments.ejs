@@ -1,0 +1,20 @@
+<%- include('../partials/head') %>
+<%- include('../partials/learn_head') %>
+<div class="container section" style="padding-top:24px">
+  <div class="card">
+    <% if (!assignments.length) { %><%- include('../partials/empty', { text: 'لا توجد واجبات بعد.', icon: '✅' }) %><% } else { %>
+    <div class="table-wrap"><table>
+      <tr><th>الواجب</th><th>موعد التسليم</th><th>الحالة</th><th></th></tr>
+      <% for (const a of assignments) { const late = a.due_at && new Date(a.due_at) < new Date(); %>
+        <tr>
+          <td><strong><%= a.title %></strong></td>
+          <td><%= a.due_at ? fmtDate(a.due_at, true) : '—' %></td>
+          <td><% if (a.graded_at) { %><span class="badge ok">الدرجة: <%= a.score %>/<%= a.max_score %></span><% } else if (a.sub_id) { %><span class="badge primary">تم التسليم</span><% } else if (late) { %><span class="badge err">متأخر</span><% } else { %><span class="badge warn">لم يُسلَّم</span><% } %></td>
+          <td><a class="btn sm" href="/learn/<%= course.id %>/assignments/<%= a.id %>">فتح</a></td>
+        </tr>
+      <% } %>
+    </table></div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

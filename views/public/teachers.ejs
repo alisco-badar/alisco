@@ -1,0 +1,14 @@
+<%- include('../partials/head') %>
+<div class="container section">
+  <h1>المعلمون</h1>
+  <% if (!teachers.length) { %><div class="card"><%- include('../partials/empty', { text: 'لا يوجد معلمون بعد.', icon: '👨‍🏫' }) %></div><% } %>
+  <div class="grid-3">
+    <% for (const t of teachers) { %>
+      <a class="card" href="/teachers/<%= t.id %>" style="color:inherit">
+        <div class="row"><div style="font-size:2rem">👨‍🏫</div><div><strong><%= t.name %></strong><div class="muted small"><%= t.n %> دورة</div></div></div>
+        <% if (t.bio) { %><p class="muted small mt"><%= t.bio.slice(0, 160) %><%= t.bio.length > 160 ? '…' : '' %></p><% } %>
+      </a>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

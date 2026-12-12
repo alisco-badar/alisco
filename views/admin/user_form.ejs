@@ -1,0 +1,44 @@
+<%- include('../partials/admin_head') %>
+<p><a href="/admin/users?role=<%= u.role %>">→ العودة للقائمة</a></p>
+<div class="grid-2" style="align-items:start">
+  <form method="post" action="/admin/users<%= u.id ? '/' + u.id : '' %>" class="card" style="margin:0"><%- include('../partials/csrf') %>
+    <h3><%= u.id ? 'بيانات الحساب' : 'حساب جديد' %></h3>
+    <div class="field"><label>الاسم *</label><input name="name" value="<%= u.name || '' %>" required></div>
+    <div class="field"><label>البريد الإلكتروني *</label><input type="email" name="email" value="<%= u.email || '' %>" required dir="ltr"></div>
+    <div class="grid-2">
+      <div class="field"><label>الهاتف</label><input name="phone" value="<%= u.phone || '' %>" dir="ltr"></div>
+      <div class="field"><label>نوع الحساب</label><select name="role" <%= u.id === user.id ? 'disabled' : '' %>><% for (const [v, l] of [['student', 'طالب'], ['teacher', 'معلم'], ['admin', 'مدير']]) { %><option value="<%= v %>" <%= u.role === v ? 'selected' : '' %>><%= l %></option><% } %></select></div>
+    </div>
+    <div class="field"><label>الصف</label><select name="grade"><option value="">—</option><% for (const g of settings.gradeList) { %><option <%= g === u.grade ? 'selected' : '' %>><%= g %></option><% } %></select></div>
+    <div class="field"><label>نبذة (للمعلمين — تظهر في صفحتهم)</label><textarea name="bio" rows="3"><%= u.bio || '' %></textarea></div>
+    <div class="field"><label><%= u.id ? 'كلمة مرور جديدة (اتركها فارغة لعدم التغيير)' : 'كلمة المرور (اتركها فارغة لتوليد واحدة)' %></label><input type="text" name="password" minlength="8" dir="ltr" autocomplete="new-password"></div>
+    <button class="btn"><%= u.id ? 'حفظ' : 'إنشاء الحساب' %></button>
+  </form>
+  <% if (u.id) { %>
+  <div>
+    <div class="card" style="margin-top:0">
+      <h3>الدورات المشترك بها</h3>
+      <% if (!enrollments.length) { %><p class="muted">لا يوجد.</p><% } %>
+      <ul class="list"><% for (const e of enrollments) { %><li><div><a href="/admin/courses/<%= e.course_id %>"><%= e.title %></a><div class="muted small"><%= { code: 'كود', admin: 'يدوي', free: 'مجاني' }[e.source] || e.source %> · <%= fmtDate(e.created_at) %></div></div>
+        <form method="post" action="/admin/courses/<%= e.course_id %>/students/<%= u.id %>/remove" data-confirm="إلغاء الاشتراك؟"><%- include('../partials/csrf') %><button class="icon-btn" title="إلغاء">✕</button></form></li><% } %></ul>
+      <% if (courses.length) { %>
+      <form method="post" action="/admin/users/<%= u.id %>/enroll" class="row mt"><%- include('../partials/csrf') %>
+        <select name="course_id" style="flex:1"><% for (const c of courses) { %><option value="<%= c.id %>"><%= c.title %></option><% } %></select><button class="btn sm">+ تسجيل</button>
+      </form><% } %>
+    </div>
+    <% if (attempts && attempts.length) { %>
+      <div class="card"><h3>آخر نتائج الاختبارات</h3><ul class="list"><% for (const a of attempts) { %><li><span><%= a.title %></span><span class="badge <%= a.score * 2 >= a.total ? 'ok' : 'err' %>"><%= a.score %>/<%= a.total %></span></li><% } %></ul></div>
+    <% } %>
+    <% if (u.id !== user.id) { %>
+    <div class="card">
+      <h3>إجراءات</h3>
+      <div class="row">
+        <form method="post" action="/admin/users/<%= u.id %>/toggle"><%- include('../partials/csrf') %><button class="btn secondary"><%= u.active ? '⛔ إيقاف الحساب' : '✅ تفعيل الحساب' %></button></form>
+        <form method="post" action="/admin/users/<%= u.id %>/delete" data-confirm="حذف المستخدم وكل بياناته نهائياً؟"><%- include('../partials/csrf') %><button class="btn danger">حذف نهائي</button></form>
+      </div>
+    </div>
+    <% } %>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/admin_foot') %>

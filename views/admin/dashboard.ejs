@@ -1,0 +1,42 @@
+<%- include('../partials/admin_head') %>
+<div class="grid-4 mb">
+  <div class="card kpi" style="margin:0"><div class="ico">🎓</div><div><b><%= stats.students %></b><span class="muted small">طالب</span></div></div>
+  <div class="card kpi" style="margin:0"><div class="ico">📚</div><div><b><%= stats.courses %></b><span class="muted small">دورة</span></div></div>
+  <div class="card kpi" style="margin:0"><div class="ico">🧾</div><div><b><%= stats.enrollments %></b><span class="muted small">اشتراك</span></div></div>
+  <div class="card kpi" style="margin:0"><div class="ico">✍️</div><div><b><%= stats.pendingSubs %></b><span class="muted small">واجب بانتظار التصحيح</span></div></div>
+  <% if (isAdmin) { %>
+    <div class="card kpi" style="margin:0"><div class="ico">💰</div><div><b><%= Math.round(stats.revenue * 1000) / 1000 %> <%= settings.currency %></b><span class="muted small">قيمة الاشتراكات بالأكواد</span></div></div>
+    <div class="card kpi" style="margin:0"><div class="ico">🎟️</div><div><b><%= stats.codesUnused %></b><span class="muted small">كود غير مستخدم</span></div></div>
+  <% } %>
+  <div class="card kpi" style="margin:0"><div class="ico">🎬</div><div><b><%= stats.lessons %></b><span class="muted small">درس</span></div></div>
+</div>
+<div class="grid-2">
+  <div class="card" style="margin:0">
+    <h3>الاشتراكات في آخر 14 يوماً</h3>
+    <% const max = Math.max(1, ...days.map(d => d.n)); %>
+    <div class="bars"><% for (const d of days) { %><div style="height:<%= Math.max(2, d.n / max * 100) %>%" data-tip="<%= d.d %>: <%= d.n %>"></div><% } %></div>
+    <div class="row between small muted"><span><%= days[0].d %></span><span><%= days[days.length - 1].d %></span></div>
+  </div>
+  <div class="card" style="margin:0">
+    <div class="card-head"><h3>الأكثر اشتراكاً</h3><a class="btn sm" href="/admin/courses/new">+ دورة جديدة</a></div>
+    <% if (!topCourses.length) { %><%- include('../partials/empty', { text: 'أنشئ أول دورة.', icon: '📚' }) %><% } %>
+    <ul class="list"><% for (const c of topCourses) { %><li><a href="/admin/courses/<%= c.id %>"><%= c.title %></a><span class="badge"><%= c.n %> طالب</span></li><% } %></ul>
+  </div>
+  <div class="card" style="margin:0">
+    <h3>آخر الاشتراكات</h3>
+    <% if (!recentEnrollments.length) { %><p class="muted">لا يوجد.</p><% } %>
+    <ul class="list"><% for (const e of recentEnrollments) { %><li><div><strong><%= e.user_name %></strong><div class="muted small"><%= e.course_title %></div></div><div class="small muted"><span class="badge"><%= { code: 'كود', admin: 'يدوي', free: 'مجاني' }[e.source] || e.source %></span> <%= fmtDate(e.created_at) %></div></li><% } %></ul>
+  </div>
+  <div class="card" style="margin:0">
+    <h3>📡 المحاضرات المباشرة القادمة</h3>
+    <% if (!upcomingLive.length) { %><p class="muted">لا توجد محاضرات مجدولة.</p><% } %>
+    <ul class="list"><% for (const l of upcomingLive) { %><li><div><a href="/admin/lessons/<%= l.id %>"><%= l.title %></a><div class="muted small"><%= l.course_title %></div></div><span class="badge primary"><%= fmtDate(l.live_at, true) %></span></li><% } %></ul>
+  </div>
+  <% if (isAdmin) { %>
+  <div class="card" style="margin:0">
+    <div class="card-head"><h3>أحدث الطلاب</h3><a class="small" href="/admin/users">الكل</a></div>
+    <ul class="list"><% for (const s of recentStudents) { %><li><div><a href="/admin/users/<%= s.id %>"><%= s.name %></a><div class="muted small" dir="ltr" style="text-align:end"><%= s.email %></div></div><span class="muted small"><%= s.grade || '' %></span></li><% } %></ul>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/admin_foot') %>

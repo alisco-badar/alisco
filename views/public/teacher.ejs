@@ -1,0 +1,8 @@
+<%- include('../partials/head') %>
+<div class="container section">
+  <div class="card mb"><div class="row"><div style="font-size:3rem">👨‍🏫</div><div><h1 style="margin:0"><%= teacher.name %></h1><% if (teacher.bio) { %><p class="muted pre" style="margin:0"><%= teacher.bio %></p><% } %></div></div></div>
+  <h2 class="mt2">دورات المعلم</h2>
+  <% if (courses.length) { %><div class="courses-grid"><% for (const c of courses) { %><%- include('../partials/course_card', { c }) %><% } %></div>
+  <% } else { %><div class="card"><%- include('../partials/empty', { text: 'لا توجد دورات منشورة.' }) %></div><% } %>
+</div>
+<%- include('../partials/foot') %>

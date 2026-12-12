@@ -1,0 +1,16 @@
+<%- include('../partials/head') %>
+<%- include('../partials/learn_head') %>
+<div class="container section" style="padding-top:24px">
+  <% if (!quizzes.length) { %><div class="card"><%- include('../partials/empty', { text: 'لا توجد اختبارات في هذه الدورة بعد.', icon: '📝' }) %></div><% } %>
+  <div class="grid-3">
+    <% for (const q of quizzes) { %>
+      <div class="card" style="margin:0">
+        <h3><%= q.title %></h3>
+        <div class="course-meta"><span>❓ <%= q.qcount %> سؤال</span><% if (q.time_limit) { %><span>⏱️ <%= q.time_limit %> دقيقة</span><% } %><% if (q.max_attempts) { %><span>🔁 <%= q.tries %>/<%= q.max_attempts %></span><% } %></div>
+        <% if (q.best != null) { %><div class="mt"><span class="badge <%= q.best >= 50 ? 'ok' : 'err' %>">أفضل نتيجة: <%= Math.round(q.best) %>%</span></div><% } %>
+        <a class="btn block mt" href="/learn/<%= course.id %>/quizzes/<%= q.id %>"><%= q.tries ? 'عرض / إعادة' : 'ابدأ الاختبار' %></a>
+      </div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

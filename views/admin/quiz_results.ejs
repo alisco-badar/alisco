@@ -1,0 +1,14 @@
+<%- include('../partials/admin_head') %>
+<%- include('../partials/course_tabs') %>
+<p><a href="/admin/quizzes/<%= quiz.id %>">→ تعديل الاختبار</a></p>
+<div class="card table-wrap" style="padding:0">
+  <% if (!attempts.length) { %><%- include('../partials/empty', { text: 'لا توجد محاولات بعد.', icon: '📊' }) %><% } else { %>
+  <table>
+    <tr><th>الطالب</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th><th></th></tr>
+    <% for (const a of attempts) { const p = a.total ? Math.round(a.score / a.total * 100) : 0; %>
+      <tr><td><a href="/admin/users/<%= a.user_id %>"><%= a.user_name %></a></td><td><%= a.score %>/<%= a.total %></td><td><span class="badge <%= p >= 50 ? 'ok' : 'err' %>"><%= p %>%</span></td><td><%= fmtDate(a.created_at, true) %></td>
+        <td><a class="small" href="/learn/<%= course.id %>/attempts/<%= a.id %>" target="_blank">الإجابات</a></td></tr>
+    <% } %>
+  </table><% } %>
+</div>
+<%- include('../partials/admin_foot') %>

@@ -1,0 +1,17 @@
+<%- include('../partials/admin_head') %>
+<%- include('../partials/course_tabs') %>
+<form method="post" action="/admin/courses/<%= course.id %>/quizzes" class="card row"><%- include('../partials/csrf') %>
+  <input name="title" placeholder="عنوان الاختبار الجديد" required style="flex:1;min-width:220px"><button class="btn">+ إنشاء اختبار</button>
+</form>
+<div class="card table-wrap" style="padding:0">
+  <% if (!quizzes.length) { %><%- include('../partials/empty', { text: 'لا توجد اختبارات.', icon: '📝' }) %><% } else { %>
+  <table>
+    <tr><th>الاختبار</th><th>الأسئلة</th><th>المحاولات</th><th>متوسط الدرجات</th><th>الحالة</th><th></th></tr>
+    <% for (const q of quizzes) { %>
+      <tr><td><a href="/admin/quizzes/<%= q.id %>"><strong><%= q.title %></strong></a></td><td><%= q.qcount %></td><td><%= q.attempts %></td><td><%= q.avg != null ? Math.round(q.avg) + '%' : '—' %></td>
+        <td><span class="badge <%= q.published ? 'ok' : 'warn' %>"><%= q.published ? 'منشور' : 'مسودة' %></span></td>
+        <td class="actions"><a class="btn sm" href="/admin/quizzes/<%= q.id %>">تعديل</a><a class="btn secondary sm" href="/admin/quizzes/<%= q.id %>/results">النتائج</a></td></tr>
+    <% } %>
+  </table><% } %>
+</div>
+<%- include('../partials/admin_foot') %>

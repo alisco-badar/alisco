@@ -1,0 +1,33 @@
+<%- include('../partials/admin_head') %>
+<div class="card">
+  <h3>توليد أكواد تفعيل</h3>
+  <p class="muted small">بِع الأكواد للطلاب (نقداً، تحويل بنكي، أو عبر مكتبات/موزعين). كل كود يفعّل دورة واحدة لطالب واحد.</p>
+  <form method="post" action="/admin/codes" class="row"><%- include('../partials/csrf') %>
+    <select name="course_id" required style="flex:2;min-width:200px"><option value="">— اختر الدورة —</option><% for (const c of courses) { %><option value="<%= c.id %>"><%= c.title %> (<%= c.price %> <%= settings.currency %>)</option><% } %></select>
+    <input type="number" name="count" min="1" max="1000" value="10" style="width:100px" title="العدد">
+    <input name="batch" placeholder="اسم الدفعة (اختياري، مثل: مكتبة النور)" style="flex:1;min-width:180px">
+    <button class="btn">توليد</button>
+  </form>
+</div>
+<form class="card row" method="get">
+  <select name="course" style="flex:1"><option value="">كل الدورات</option><% for (const c of courses) { %><option value="<%= c.id %>" <%= c.id === filter.course ? 'selected' : '' %>><%= c.title %></option><% } %></select>
+  <select name="status"><option value="">كل الحالات</option><option value="unused" <%= filter.status === 'unused' ? 'selected' : '' %>>متاح</option><option value="used" <%= filter.status === 'used' ? 'selected' : '' %>>مستخدم</option></select>
+  <select name="batch"><option value="">كل الدفعات</option><% for (const b of batches) { %><option <%= b.batch === filter.batch ? 'selected' : '' %> value="<%= b.batch %>"><%= b.batch %> (<%= b.used %>/<%= b.n %>)</option><% } %></select>
+  <button class="btn secondary">تصفية</button>
+  <% const qs = new URLSearchParams({ course: filter.course || '', status: filter.status || '', batch: filter.batch || '' }).toString(); %>
+  <a class="btn secondary" href="/admin/codes/export.csv?<%= qs %>">⬇️ تصدير Excel (CSV)</a>
+  <a class="btn secondary" href="/admin/codes/print?<%= qs %>" target="_blank">🖨️ طباعة الأكواد المتاحة</a>
+</form>
+<div class="card table-wrap" style="padding:0">
+  <% if (!codes.length) { %><%- include('../partials/empty', { text: 'لا توجد أكواد.', icon: '🎟️' }) %><% } else { %>
+  <table>
+    <tr><th>الكود</th><th>الدورة</th><th>الدفعة</th><th>الحالة</th><th>استخدمه</th><th></th></tr>
+    <% for (const k of codes) { %>
+      <tr><td><code class="k"><%= k.code %></code> <button type="button" class="icon-btn" data-copy="<%= k.code %>" title="نسخ">📋</button></td><td><%= k.course_title %></td><td class="small"><%= k.batch || '' %></td>
+        <td><span class="badge <%= k.used_by ? '' : 'ok' %>"><%= k.used_by ? 'مستخدم' : 'متاح' %></span></td>
+        <td class="small"><% if (k.used_by) { %><a href="/admin/users/<%= k.used_by %>"><%= k.user_name %></a><br><%= fmtDate(k.used_at, true) %><% } %></td>
+        <td><% if (!k.used_by) { %><form method="post" action="/admin/codes/<%= k.id %>/delete" data-confirm="حذف الكود؟"><%- include('../partials/csrf') %><button class="icon-btn">🗑</button></form><% } %></td></tr>
+    <% } %>
+  </table><% } %>
+</div>
+<%- include('../partials/admin_foot') %>

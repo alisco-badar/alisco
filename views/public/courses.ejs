@@ -1,0 +1,16 @@
+<%- include('../partials/head') %>
+<div class="container section">
+  <h1>الدورات</h1>
+  <form class="filters" method="get">
+    <input type="search" name="q" value="<%= q %>" placeholder="ابحث عن دورة...">
+    <select name="subject"><option value="">كل المواد</option><% for (const s of subjects) { %><option value="<%= s.id %>" <%= String(s.id) === String(subject) ? 'selected' : '' %>><%= s.name %></option><% } %></select>
+    <select name="grade"><option value="">كل الصفوف</option><% for (const g of settings.gradeList) { %><option <%= g === grade ? 'selected' : '' %>><%= g %></option><% } %></select>
+    <button class="btn">بحث</button>
+  </form>
+  <% if (courses.length) { %>
+    <div class="courses-grid"><% for (const c of courses) { %><%- include('../partials/course_card', { c }) %><% } %></div>
+  <% } else { %>
+    <div class="card"><%- include('../partials/empty', { text: 'لا توجد دورات مطابقة.', icon: '🔍' }) %></div>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+<%- include('../partials/learn_head') %>
+<div class="container section" style="padding-top:24px;max-width:820px">
+  <h2><%= quiz.title %></h2>
+  <% if (quiz.time_limit) { %><div class="timer" id="timer" data-seconds="<%= quiz.time_limit * 60 %>">⏱️ <span>--:--</span></div><% } %>
+  <form method="post" action="/learn/<%= course.id %>/quizzes/<%= quiz.id %>" id="quizForm" data-confirm="هل تريد تسليم الاختبار؟"><%- include('../partials/csrf') %>
+    <% quiz.questions.forEach((q, i) => { %>
+      <div class="question">
+        <div class="q-text"><%= i + 1 %>. <%= q.text %></div>
+        <% q.options.forEach((o, j) => { %>
+          <label class="option"><input type="radio" name="q<%= q.id %>" value="<%= j %>"> <span><%= o %></span></label>
+        <% }) %>
+      </div>
+    <% }) %>
+    <button class="btn block">تسليم الاختبار</button>
+  </form>
+</div>
+<%- include('../partials/foot') %>

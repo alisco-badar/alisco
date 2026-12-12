@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><%- include('../partials/meta') %></head>
+<body style="background:#fff;padding:20px">
+  <div class="no-print row between mb"><strong><%= codes.length %> كود متاح</strong><button class="btn" onclick="window.print()">🖨️ طباعة</button></div>
+  <div class="print-grid">
+    <% for (const k of codes) { %>
+      <div class="print-card"><strong><%= settings.site_name %></strong><div class="small"><%= k.course_title %></div><div style="font-size:1.25rem;font-weight:800;letter-spacing:2px;margin:8px 0" dir="ltr"><%= k.code %></div><div class="small muted">فعّل الكود من حسابك في المنصة</div></div>
+    <% } %>
+  </div>
+</body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><%- include('meta') %></head>
+<body>
+<div class="admin" id="adminShell">
+  <aside class="admin-side">
+    <%- include('brand') %>
+    <% const nav = (href, icon, label, exact) => { const active = exact ? path === href || path === href + '/' : path.startsWith(href); return `<a class="item ${active ? 'active' : ''}" href="${href}">${icon} ${label}</a>`; }; %>
+    <%- nav('/admin', '📊', 'لوحة التحكم', true) %>
+    <div class="group">المحتوى</div>
+    <%- nav('/admin/courses', '📚', 'الدورات') %>
+    <%- nav('/admin/announcements', '📢', 'الإعلانات') %>
+    <% if (isAdmin) { %>
+      <%- nav('/admin/subjects', '🏷️', 'المواد') %>
+      <div class="group">المستخدمون والمبيعات</div>
+      <a class="item <%= path === '/admin/users' && (!locals.role || role === 'student') ? 'active' : '' %>" href="/admin/users?role=student">🎓 الطلاب</a>
+      <a class="item <%= path === '/admin/users' && locals.role === 'teacher' ? 'active' : '' %>" href="/admin/users?role=teacher">👨‍🏫 المعلمون</a>
+      <a class="item <%= path === '/admin/users' && locals.role === 'admin' ? 'active' : '' %>" href="/admin/users?role=admin">🛡️ المدراء</a>
+      <%- nav('/admin/codes', '🎟️', 'أكواد التفعيل') %>
+      <div class="group">النظام</div>
+      <%- nav('/admin/settings', '⚙️', 'الإعدادات') %>
+    <% } %>
+    <div class="group">الحساب</div>
+    <a class="item" href="/" target="_blank">🌐 عرض الموقع</a>
+    <a class="item" href="/account">👤 حسابي</a>
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="item" style="background:none;border:0;font:inherit;cursor:pointer;width:100%;color:#cbd5e1;display:flex;gap:10px;padding:10px 12px">🚪 تسجيل الخروج</button></form>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-top">
+      <div class="row"><button class="btn secondary sm admin-menu-toggle" type="button" data-toggle="#adminShell">☰</button><h1><%= title %></h1></div>
+      <div class="muted small">مرحباً، <%= user.name %> (<%= user.role === 'admin' ? 'مدير' : 'معلم' %>)</div>
+    </div>
+    <%- include('flash') %>

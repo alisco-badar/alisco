@@ -1,0 +1,30 @@
+{
+  "name": "nukhba-platform",
+  "version": "1.0.0",
+  "description": "نخبة التعليمية - منصة تعليمية مع لوحة إدارة",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node src/seed.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alisco-badar/alisco.git"
+  },
+  "bugs": {
+    "url": "https://github.com/alisco-badar/alisco/issues"
+  },
+  "homepage": "https://github.com/alisco-badar/alisco#readme",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "multer": "^2.5.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true
+}

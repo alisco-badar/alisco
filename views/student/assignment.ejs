@@ -1,0 +1,29 @@
+<%- include('../partials/head') %>
+<%- include('../partials/learn_head') %>
+<div class="container section" style="padding-top:24px;max-width:820px">
+  <div class="card">
+    <h2><%= a.title %></h2>
+    <div class="course-meta"><% if (a.due_at) { %><span>⏰ آخر موعد: <%= fmtDate(a.due_at, true) %></span><% } %><span>🎯 الدرجة: <%= a.max_score %></span></div>
+    <% if (a.description) { %><div class="pre mt"><%= a.description %></div><% } %>
+    <% if (a.file_path) { %><a class="btn secondary mt" href="<%= fileUrl(a.file_path) %>" target="_blank">📎 ملف الواجب</a><% } %>
+  </div>
+  <% if (sub && sub.graded_at) { %>
+    <div class="card"><h3>النتيجة</h3><div class="score-ring" style="--p:<%= Math.round(sub.score / a.max_score * 100) %>"><%= sub.score %>/<%= a.max_score %></div>
+      <% if (sub.feedback) { %><div class="flash info pre">ملاحظات المعلم: <%= sub.feedback %></div><% } %>
+      <% if (sub.text) { %><h4>إجابتك</h4><div class="pre"><%= sub.text %></div><% } %>
+      <% if (sub.file_path) { %><a href="<%= fileUrl(sub.file_path) %>" target="_blank">📎 ملفك المرفوع</a><% } %>
+    </div>
+  <% } else { %>
+    <div class="card">
+      <h3><%= sub ? 'تعديل التسليم' : 'تسليم الواجب' %></h3>
+      <% if (sub) { %><p class="badge primary">سلّمت في <%= fmtDate(sub.submitted_at, true) %> — يمكنك التعديل حتى يتم التصحيح.</p><% } %>
+      <form method="post" enctype="multipart/form-data" class="mt"><%- include('../partials/csrf') %>
+        <div class="field"><label for="text">إجابتك</label><textarea id="text" name="text" rows="6"><%= sub ? sub.text : '' %></textarea></div>
+        <div class="field"><label for="file">إرفاق ملف (صورة، PDF، Word...)</label><input id="file" type="file" name="file">
+          <% if (sub && sub.file_path) { %><div class="hint">الملف الحالي: <a href="<%= fileUrl(sub.file_path) %>" target="_blank">فتح</a> — رفع ملف جديد يستبدله.</div><% } %></div>
+        <button class="btn"><%= sub ? 'حفظ التعديل' : 'تسليم' %></button>
+      </form>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,40 @@
+<%- include('../partials/admin_head') %>
+<%- include('../partials/course_tabs') %>
+<p><a href="/admin/courses/<%= course.id %>/quizzes">→ كل الاختبارات</a> · <a href="/admin/quizzes/<%= quiz.id %>/results">النتائج</a> · <a href="/learn/<%= course.id %>/quizzes/<%= quiz.id %>" target="_blank">معاينة ↗</a></p>
+<form method="post" action="/admin/quizzes/<%= quiz.id %>" class="card"><%- include('../partials/csrf') %>
+  <div class="grid-2">
+    <div class="field"><label for="title">العنوان</label><input id="title" name="title" value="<%= quiz.title %>" required></div>
+    <div class="grid-2">
+      <div class="field"><label for="tl">الوقت (دقائق)</label><input id="tl" type="number" min="0" name="time_limit" value="<%= quiz.time_limit || '' %>" placeholder="بلا حد"></div>
+      <div class="field"><label for="ma">عدد المحاولات</label><input id="ma" type="number" min="0" name="max_attempts" value="<%= quiz.max_attempts %>"><div class="hint">0 = غير محدود</div></div>
+    </div>
+  </div>
+  <div class="field"><label for="desc">التعليمات</label><textarea id="desc" name="description" rows="2"><%= quiz.description || '' %></textarea></div>
+  <div class="row between">
+    <label class="check"><input type="checkbox" name="published" value="1" <%= quiz.published ? 'checked' : '' %>> منشور للطلاب</label>
+    <button class="btn">حفظ</button>
+  </div>
+</form>
+
+<h3 class="mt2">الأسئلة (<%= questions.length %>)</h3>
+<% questions.forEach((q, i) => { %>
+  <details class="card" id="q<%= q.id %>">
+    <summary style="cursor:pointer"><strong><%= i + 1 %>.</strong> <%= q.text %> <span class="muted small">— الإجابة: <%= q.options[q.correct_index] %></span></summary>
+    <form method="post" action="/admin/questions/<%= q.id %>" class="mt"><%- include('../partials/csrf') %>
+      <%- include('../partials/question_fields', { q }) %>
+      <div class="row"><button class="btn sm">حفظ السؤال</button></div>
+    </form>
+    <div class="row mt">
+      <form method="post" action="/admin/questions/<%= q.id %>/move"><%- include('../partials/csrf') %><input type="hidden" name="dir" value="up"><button class="icon-btn" <%= i === 0 ? 'disabled' : '' %>>▲</button></form>
+      <form method="post" action="/admin/questions/<%= q.id %>/move"><%- include('../partials/csrf') %><input type="hidden" name="dir" value="down"><button class="icon-btn" <%= i === questions.length - 1 ? 'disabled' : '' %>>▼</button></form>
+      <form method="post" action="/admin/questions/<%= q.id %>/delete" data-confirm="حذف السؤال؟"><%- include('../partials/csrf') %><button class="btn danger sm">حذف</button></form>
+    </div>
+  </details>
+<% }) %>
+<form method="post" action="/admin/quizzes/<%= quiz.id %>/questions" class="card" id="new"><%- include('../partials/csrf') %>
+  <h3>+ سؤال جديد</h3>
+  <%- include('../partials/question_fields', { q: { text: '', options: ['', '', '', ''], correct_index: 0, explanation: '' } }) %>
+  <button class="btn">إضافة السؤال</button>
+</form>
+<form method="post" action="/admin/quizzes/<%= quiz.id %>/delete" class="card" data-confirm="حذف الاختبار وكل نتائجه؟"><%- include('../partials/csrf') %><button class="btn danger sm">حذف الاختبار</button></form>
+<%- include('../partials/admin_foot') %>

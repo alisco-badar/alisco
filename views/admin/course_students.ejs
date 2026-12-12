@@ -1,0 +1,22 @@
+<%- include('../partials/admin_head') %>
+<%- include('../partials/course_tabs') %>
+<form method="post" action="/admin/courses/<%= course.id %>/students" class="card row"><%- include('../partials/csrf') %>
+  <input type="email" name="email" placeholder="بريد الطالب لإضافته للدورة يدوياً" required dir="ltr" style="flex:1;min-width:220px"><button class="btn">+ إضافة طالب</button>
+</form>
+<div class="card table-wrap" style="padding:0">
+  <% if (!students.length) { %><%- include('../partials/empty', { text: 'لا يوجد طلاب مشتركون بعد.', icon: '👥' }) %><% } else { %>
+  <table>
+    <tr><th>الطالب</th><th>الهاتف</th><th>الاشتراك</th><th>التقدّم</th><th>متوسط الاختبارات</th><th></th></tr>
+    <% for (const s of students) { const p = total ? Math.round(s.done / total * 100) : 0; %>
+      <tr>
+        <td><% if (isAdmin) { %><a href="/admin/users/<%= s.id %>"><%= s.name %></a><% } else { %><%= s.name %><% } %><div class="muted small" dir="ltr" style="text-align:end"><%= s.email %></div></td>
+        <td dir="ltr"><%= s.phone || '' %></td>
+        <td class="small"><span class="badge"><%= { code: 'كود', admin: 'يدوي', free: 'مجاني' }[s.source] || s.source %></span><br><%= fmtDate(s.enrolled_at) %></td>
+        <td style="min-width:140px"><div class="progress"><span style="width:<%= p %>%"></span></div><span class="small muted"><%= s.done %>/<%= total %> (<%= p %>%)</span></td>
+        <td><%= s.quiz_avg != null ? Math.round(s.quiz_avg) + '%' : '—' %></td>
+        <td><form method="post" action="/admin/courses/<%= course.id %>/students/<%= s.id %>/remove" data-confirm="إلغاء اشتراك <%= s.name %>؟"><%- include('../partials/csrf') %><button class="btn danger sm">إلغاء الاشتراك</button></form></td>
+      </tr>
+    <% } %>
+  </table><% } %>
+</div>
+<%- include('../partials/admin_foot') %>

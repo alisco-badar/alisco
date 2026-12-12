@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><%- include('meta') %></head>
+<body>
+<header class="site-header" id="siteHeader">
+  <div class="container">
+    <%- include('brand') %>
+    <button class="menu-toggle" type="button" data-toggle="#siteHeader" aria-label="القائمة">☰</button>
+    <nav class="nav">
+      <a href="/" class="<%= path === '/' ? 'active' : '' %>">الرئيسية</a>
+      <a href="/courses" class="<%= path.startsWith('/courses') ? 'active' : '' %>">الدورات</a>
+      <a href="/teachers" class="<%= path.startsWith('/teachers') ? 'active' : '' %>">المعلمون</a>
+      <% if (user) { %>
+        <a href="/dashboard" class="<%= path === '/dashboard' ? 'active' : '' %>">لوحتي</a>
+        <a href="/planner" class="<%= path === '/planner' ? 'active' : '' %>">خطة المذاكرة</a>
+      <% } %>
+    </nav>
+    <div class="nav-end">
+      <% if (user) { %>
+        <% if (user.role !== 'student') { %><a class="btn accent sm" href="/admin">لوحة الإدارة</a><% } %>
+        <a class="btn secondary sm" href="/account">👤 <%= user.name.split(' ')[0] %></a>
+        <form class="inline" method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn ghost sm">خروج</button></form>
+      <% } else { %>
+        <a class="btn secondary sm" href="/login">دخول</a>
+        <% if (settings.allow_registration === '1') { %><a class="btn sm" href="/register">إنشاء حساب</a><% } %>
+      <% } %>
+    </div>
+  </div>
+</header>
+<main>
+<% if (flash.length) { %><div class="container"><%- include('flash') %></div><% } %>

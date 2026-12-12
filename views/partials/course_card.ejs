@@ -1,0 +1,13 @@
+<a class="course-card" href="/courses/<%= c.id %>">
+  <div class="course-cover"><% if (c.cover) { %><img src="<%= fileUrl(c.cover) %>" alt="" loading="lazy"><% } else { %><%= c.subject_icon || '📘' %><% } %></div>
+  <div class="course-body">
+    <div class="row small"><% if (c.subject_name) { %><span class="badge primary"><%= c.subject_name %></span><% } %><% if (c.grade) { %><span class="badge"><%= c.grade %></span><% } %></div>
+    <h3><%= c.title %></h3>
+    <% if (c.teacher_name) { %><div class="muted small">👨‍🏫 <%= c.teacher_name %></div><% } %>
+    <div class="course-meta"><span>🎬 <%= c.lesson_count %> درس</span><span>👥 <%= c.student_count %> طالب</span></div>
+    <div class="course-foot">
+      <% if (c.price > 0) { %><span class="price"><%= c.price %> <%= settings.currency %></span><% } else { %><span class="price free">مجانية</span><% } %>
+      <span class="small">التفاصيل ←</span>
+    </div>
+  </div>
+</a>

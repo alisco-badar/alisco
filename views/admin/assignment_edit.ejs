@@ -1,0 +1,31 @@
+<%- include('../partials/admin_head') %>
+<%- include('../partials/course_tabs') %>
+<p><a href="/admin/courses/<%= course.id %>/assignments">→ كل الواجبات</a></p>
+<details class="card">
+  <summary style="cursor:pointer"><strong>تعديل بيانات الواجب</strong></summary>
+  <form method="post" action="/admin/assignments/<%= a.id %>" enctype="multipart/form-data" class="mt"><%- include('../partials/csrf') %>
+    <%- include('../partials/assignment_fields', { a }) %>
+    <div class="row between"><button class="btn">حفظ</button></div>
+  </form>
+  <form method="post" action="/admin/assignments/<%= a.id %>/delete" data-confirm="حذف الواجب وكل التسليمات؟" class="mt"><%- include('../partials/csrf') %><button class="btn danger sm">حذف الواجب</button></form>
+</details>
+<h3 class="mt2">التسليمات (<%= subs.length %>)</h3>
+<% if (!subs.length) { %><div class="card"><%- include('../partials/empty', { text: 'لم يسلّم أحد بعد.', icon: '📭' }) %></div><% } %>
+<% for (const s of subs) { const late = a.due_at && s.submitted_at && new Date(s.submitted_at.replace(' ', 'T') + 'Z') > new Date(a.due_at); %>
+  <div class="card" id="s<%= s.id %>">
+    <div class="row between"><div><strong><%= s.user_name %></strong> <span class="muted small"><%= fmtDate(s.submitted_at, true) %></span> <% if (late) { %><span class="badge err">متأخر</span><% } %></div>
+      <% if (s.graded_at) { %><span class="badge ok">الدرجة: <%= s.score %>/<%= a.max_score %></span><% } else { %><span class="badge warn">بانتظار التصحيح</span><% } %></div>
+    <% if (s.text) { %><div class="pre mt" style="background:var(--bg);padding:12px;border-radius:10px"><%= s.text %></div><% } %>
+    <% if (s.file_path) { %><a class="btn secondary sm mt" href="<%= fileUrl(s.file_path) %>" target="_blank">📎 ملف الطالب</a><% } %>
+    <form method="post" action="/admin/submissions/<%= s.id %>/grade" class="row mt"><%- include('../partials/csrf') %>
+      <input type="number" name="score" min="0" max="<%= a.max_score %>" value="<%= s.score != null ? s.score : '' %>" placeholder="الدرجة" required style="width:110px">
+      <input type="text" name="feedback" value="<%= s.feedback || '' %>" placeholder="ملاحظات للطالب" style="flex:1;min-width:200px">
+      <button class="btn sm"><%= s.graded_at ? 'تحديث' : 'حفظ الدرجة' %></button>
+    </form>
+    <% if (s.graded_at) { %><form method="post" action="/admin/submissions/<%= s.id %>/grade" class="mt"><%- include('../partials/csrf') %><input type="hidden" name="reopen" value="1"><button class="btn ghost sm">إعادة فتح للتعديل من الطالب</button></form><% } %>
+  </div>
+<% } %>
+<% if (missing.length) { %>
+  <div class="card"><h3>لم يسلّموا (<%= missing.length %>)</h3><div class="row"><% for (const m of missing) { %><span class="badge"><%= m.name %></span><% } %></div></div>
+<% } %>
+<%- include('../partials/admin_foot') %>

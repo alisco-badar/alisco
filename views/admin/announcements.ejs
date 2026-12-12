@@ -1,0 +1,17 @@
+<%- include('../partials/admin_head') %>
+<form method="post" action="/admin/announcements" class="card"><%- include('../partials/csrf') %>
+  <h3>إعلان جديد</h3>
+  <div class="grid-2">
+    <div class="field"><label for="t">العنوان</label><input id="t" name="title" required></div>
+    <div class="field"><label for="c">موجّه إلى</label><select id="c" name="course_id"><% if (isAdmin) { %><option value="">كل الطلاب (إعلان عام)</option><% } %><% for (const c of courses) { %><option value="<%= c.id %>">طلاب: <%= c.title %></option><% } %></select></div>
+  </div>
+  <div class="field"><label for="b">النص</label><textarea id="b" name="body" rows="3"></textarea></div>
+  <button class="btn">نشر الإعلان</button>
+</form>
+<% if (!list.length) { %><div class="card"><%- include('../partials/empty', { text: 'لا توجد إعلانات.', icon: '📢' }) %></div><% } %>
+<% for (const a of list) { %>
+  <div class="card"><div class="row between"><div><strong><%= a.title %></strong> <span class="badge"><%= a.course_title || 'عام' %></span> <span class="muted small"><%= fmtDate(a.created_at, true) %></span></div>
+    <form method="post" action="/admin/announcements/<%= a.id %>/delete" data-confirm="حذف الإعلان؟"><%- include('../partials/csrf') %><button class="icon-btn">🗑</button></form></div>
+    <% if (a.body) { %><div class="pre small mt"><%= a.body %></div><% } %></div>
+<% } %>
+<%- include('../partials/admin_foot') %>

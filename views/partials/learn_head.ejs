@@ -1,0 +1,13 @@
+<div class="learn-head"><div class="container">
+  <div class="row between">
+    <div><a class="small" href="/dashboard">← لوحتي</a><h2 style="margin:4px 0 8px"><%= course.title %></h2></div>
+    <% if (user && user.role !== 'student') { %><a class="btn secondary sm" href="/admin/courses/<%= course.id %>">✏️ إدارة الدورة</a><% } %>
+  </div>
+  <nav class="tabs">
+    <a href="/learn/<%= course.id %>" class="<%= tab === 'home' ? 'active' : '' %>">🏠 نظرة عامة</a>
+    <a href="/learn/<%= course.id %>/lessons/<%= (locals.lesson && lesson.id) || (locals.outline && outline.lessons[0] ? outline.lessons[0].id : 0) %>" class="<%= tab === 'lessons' ? 'active' : '' %>">🎬 الدروس</a>
+    <a href="/learn/<%= course.id %>/quizzes" class="<%= tab === 'quizzes' ? 'active' : '' %>">📝 الاختبارات</a>
+    <a href="/learn/<%= course.id %>/assignments" class="<%= tab === 'assignments' ? 'active' : '' %>">✅ الواجبات</a>
+    <a href="/learn/<%= course.id %>/community" class="<%= tab === 'community' ? 'active' : '' %>">💬 النقاش</a>
+  </nav>
+</div></div>

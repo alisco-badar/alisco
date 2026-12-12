@@ -1,0 +1,15 @@
+<% for (const s of outline.sections) { %>
+  <details class="outline-section" open>
+    <summary><span><%= s.title %></span><span class="muted small"><%= s.lessons.filter(l => l.done).length %>/<%= s.lessons.length %></span></summary>
+    <% for (const l of s.lessons) { const icon = { video: '🎬', pdf: '📄', text: '📝', live: '📡' }[l.type]; const locked = !locals.hasAccess && locals.hasAccess !== undefined && !l.free_preview; %>
+      <% if (locked) { %>
+        <div class="outline-lesson"><span class="dot">🔒</span><span class="t"><%= l.title %></span></div>
+      <% } else { %>
+        <a class="outline-lesson <%= locals.lesson && lesson.id === l.id ? 'current' : '' %>" href="/learn/<%= course.id %>/lessons/<%= l.id %>">
+          <span class="dot <%= l.done ? 'done' : '' %>"><%= l.done ? '✓' : '' %></span><span class="t"><%= icon %> <%= l.title %></span>
+          <% if (l.duration) { %><span class="muted small"><%= l.duration %>د</span><% } %>
+        </a>
+      <% } %>
+    <% } %>
+  </details>
+<% } %>

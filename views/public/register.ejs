@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+<div class="container"><div class="card auth">
+  <h2 class="center">إنشاء حساب طالب</h2>
+  <form method="post" action="/register"><%- include('../partials/csrf') %>
+    <div class="field"><label for="name">الاسم الكامل</label><input id="name" name="name" value="<%= form.name || '' %>" required></div>
+    <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" name="email" value="<%= form.email || '' %>" required dir="ltr"></div>
+    <div class="field"><label for="phone">رقم الهاتف</label><input id="phone" type="tel" name="phone" value="<%= form.phone || '' %>" dir="ltr"></div>
+    <div class="field"><label for="grade">الصف الدراسي</label>
+      <select id="grade" name="grade"><option value="">— اختر —</option><% for (const g of settings.gradeList) { %><option <%= g === form.grade ? 'selected' : '' %>><%= g %></option><% } %></select></div>
+    <div class="grid-2">
+      <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" name="password" minlength="8" required dir="ltr"></div>
+      <div class="field"><label for="password2">تأكيدها</label><input id="password2" type="password" name="password2" minlength="8" required dir="ltr"></div>
+    </div>
+    <button class="btn block">إنشاء الحساب</button>
+  </form>
+  <p class="center mt">لديك حساب؟ <a href="/login">سجّل الدخول</a></p>
+</div></div>
+<%- include('../partials/foot') %>

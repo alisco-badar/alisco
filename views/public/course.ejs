@@ -1,0 +1,59 @@
+<%- include('../partials/head') %>
+<section class="course-hero"><div class="container">
+  <div class="row small"><% if (course.subject_name) { %><span class="badge primary"><%= course.subject_name %></span><% } %><% if (course.grade) { %><span class="badge"><%= course.grade %></span><% } %><% if (!course.published) { %><span class="badge warn">غير منشورة</span><% } %></div>
+  <h1 class="mt"><%= course.title %></h1>
+  <div class="muted"><% if (teacher) { %>👨‍🏫 <a href="/teachers/<%= teacher.id %>" style="color:#fff"><%= teacher.name %></a> · <% } %>🎬 <%= course.lesson_count %> درس · 📝 <%= quizCount %> اختبار · ✅ <%= assignmentCount %> واجب · 👥 <%= course.student_count %> طالب</div>
+</div></section>
+<div class="container section">
+  <div class="course-layout">
+    <div>
+      <% if (course.description) { %><div class="card"><h2>عن الدورة</h2><div class="pre"><%= course.description %></div></div><% } %>
+      <div class="card">
+        <h2>محتوى الدورة</h2>
+        <% if (!sections.length) { %><p class="muted">لم يُضَف محتوى بعد.</p><% } %>
+        <% sections.forEach((s, i) => { %>
+          <details class="outline-section" <%= i === 0 ? 'open' : '' %>>
+            <summary><span><%= s.title %></span><span class="muted small"><%= s.lessons.length %> درس</span></summary>
+            <% for (const l of s.lessons) { const icon = { video: '🎬', pdf: '📄', text: '📝', live: '📡' }[l.type]; %>
+              <% if (l.free_preview || enrolled) { %>
+                <a class="outline-lesson" href="/learn/<%= course.id %>/lessons/<%= l.id %>"><span><%= icon %></span><span class="t"><%= l.title %></span><% if (l.free_preview && !enrolled) { %><span class="badge ok">معاينة مجانية</span><% } %></a>
+              <% } else { %>
+                <div class="outline-lesson"><span><%= icon %></span><span class="t"><%= l.title %></span><span class="muted">🔒</span></div>
+              <% } %>
+            <% } %>
+          </details>
+        <% }) %>
+      </div>
+      <% if (teacher && teacher.bio) { %><div class="card"><h2>عن المعلم</h2><strong><%= teacher.name %></strong><p class="pre muted"><%= teacher.bio %></p></div><% } %>
+    </div>
+    <aside class="card buy-card">
+      <div class="course-cover" style="border-radius:10px;overflow:hidden;margin-bottom:14px"><% if (course.cover) { %><img src="<%= fileUrl(course.cover) %>" alt=""><% } else { %><%= course.subject_icon || '📘' %><% } %></div>
+      <% if (enrolled) { %>
+        <a class="btn block" href="/learn/<%= course.id %>">متابعة التعلّم ←</a>
+      <% } else if (course.price > 0) { %>
+        <div class="price"><%= course.price %> <%= settings.currency %></div>
+        <% if (user) { %>
+          <form method="post" action="/redeem" class="mt"><%- include('../partials/csrf') %>
+            <label for="code">لديك كود تفعيل؟</label>
+            <input id="code" name="code" placeholder="XXXX-XXXX-XXXX" dir="ltr" required>
+            <button class="btn block mt">تفعيل الدورة</button>
+          </form>
+        <% } else { %>
+          <a class="btn block mt" href="/login">سجّل الدخول للاشتراك</a>
+        <% } %>
+        <div class="mt small muted pre"><%= settings.payment_instructions %></div>
+        <% if (settings.contact_whatsapp) { %>
+          <a class="btn secondary block mt" target="_blank" rel="noopener" href="https://wa.me/<%= settings.contact_whatsapp.replace(/\D/g, '') %>?text=<%= encodeURIComponent('أرغب في الاشتراك في دورة: ' + course.title) %>">💬 اطلب الاشتراك عبر واتساب</a>
+        <% } %>
+      <% } else { %>
+        <div class="price free">مجانية</div>
+        <% if (user) { %>
+          <form method="post" action="/courses/<%= course.id %>/enroll" class="mt"><%- include('../partials/csrf') %><button class="btn block">اشترك مجاناً</button></form>
+        <% } else { %>
+          <a class="btn block mt" href="/register">أنشئ حساباً للاشتراك</a>
+        <% } %>
+      <% } %>
+    </aside>
+  </div>
+</div>
+<%- include('../partials/foot') %>

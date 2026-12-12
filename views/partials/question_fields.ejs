@@ -1,0 +1,9 @@
+<div class="field"><label>نص السؤال</label><textarea name="text" rows="2" required><%= q.text %></textarea></div>
+<label>الخيارات <span class="muted small">(حدّد الإجابة الصحيحة بالدائرة)</span></label>
+<div class="opts">
+  <% q.options.forEach((o, j) => { %>
+    <div class="opt-row"><input type="radio" name="correct" value="<%= j %>" <%= j === q.correct_index ? 'checked' : '' %> title="الإجابة الصحيحة"><input type="text" name="options" value="<%= o %>" placeholder="الخيار <%= j + 1 %>"></div>
+  <% }) %>
+</div>
+<button type="button" class="btn ghost sm" data-add-option>+ خيار</button>
+<div class="field mt"><label>شرح الإجابة (يظهر بعد التسليم)</label><textarea name="explanation" rows="2"><%= q.explanation || '' %></textarea></div>

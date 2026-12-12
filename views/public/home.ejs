@@ -1,0 +1,68 @@
+<%- include('../partials/head') %>
+<section class="hero">
+  <div class="container">
+    <h1>تعلّم مع <%= settings.site_name %></h1>
+    <p><%= settings.tagline %> — دروس مسجّلة ومحاضرات مباشرة، اختبارات وواجبات، ومتابعة لتقدّمك في مكان واحد.</p>
+    <div class="row">
+      <a class="btn accent" href="/courses">تصفّح الدورات</a>
+      <% if (!user) { %><a class="btn secondary" href="/register">ابدأ مجاناً</a><% } else { %><a class="btn secondary" href="/dashboard">اذهب إلى لوحتي</a><% } %>
+    </div>
+  </div>
+</section>
+<div class="container stats-strip">
+  <div class="card grid-4">
+    <div class="stat"><b><%= stats.courses %></b><span class="muted">دورة</span></div>
+    <div class="stat"><b><%= stats.lessons %></b><span class="muted">درس</span></div>
+    <div class="stat"><b><%= stats.teachers %></b><span class="muted">معلم</span></div>
+    <div class="stat"><b><%= stats.students %></b><span class="muted">طالب</span></div>
+  </div>
+</div>
+
+<% if (subjects.length) { %>
+<section class="section"><div class="container">
+  <div class="section-title"><h2>المواد</h2></div>
+  <div class="grid-4">
+    <% for (const s of subjects) { %>
+      <a class="card feature" href="/courses?subject=<%= s.id %>" style="color:inherit">
+        <div class="ico"><%= s.icon %></div><strong><%= s.name %></strong><div class="muted small"><%= s.n %> دورة</div>
+      </a>
+    <% } %>
+  </div>
+</div></section>
+<% } %>
+
+<section class="section" style="padding-top:<%= subjects.length ? 0 : 52 %>px"><div class="container">
+  <div class="section-title"><h2>أحدث الدورات</h2><a href="/courses">عرض الكل ←</a></div>
+  <% if (courses.length) { %>
+    <div class="courses-grid"><% for (const c of courses) { %><%- include('../partials/course_card', { c }) %><% } %></div>
+  <% } else { %>
+    <div class="card"><%- include('../partials/empty', { text: 'لا توجد دورات منشورة بعد.', icon: '📚' }) %></div>
+  <% } %>
+</div></section>
+
+<section class="section" style="background:#fff"><div class="container">
+  <div class="section-title"><h2>كل ما تحتاجه للتفوّق</h2></div>
+  <div class="grid-3">
+    <div class="feature"><div class="ico">🎬</div><h3>دروس مسجّلة</h3><p class="muted">شاهد الشرح في أي وقت وأعده كلما احتجت.</p></div>
+    <div class="feature"><div class="ico">📡</div><h3>محاضرات مباشرة</h3><p class="muted">احضر الحصص المباشرة مع معلمك واسأل مباشرة.</p></div>
+    <div class="feature"><div class="ico">📝</div><h3>اختبارات فورية</h3><p class="muted">اختبر نفسك واعرف نتيجتك والإجابات الصحيحة فوراً.</p></div>
+    <div class="feature"><div class="ico">📂</div><h3>ملخصات وملفات</h3><p class="muted">ملفات PDF وأوراق عمل لكل درس.</p></div>
+    <div class="feature"><div class="ico">✅</div><h3>واجبات وتصحيح</h3><p class="muted">سلّم واجباتك واستلم درجتك وملاحظات المعلم.</p></div>
+    <div class="feature"><div class="ico">🗓️</div><h3>تنظيم المذاكرة</h3><p class="muted">خطة مذاكرة شخصية ومتابعة لنسبة إنجازك.</p></div>
+  </div>
+</div></section>
+
+<% if (teachers.length) { %>
+<section class="section"><div class="container">
+  <div class="section-title"><h2>نخبة من المعلمين</h2><a href="/teachers">كل المعلمين ←</a></div>
+  <div class="grid-4">
+    <% for (const t of teachers) { %>
+      <a class="card center" href="/teachers/<%= t.id %>" style="color:inherit">
+        <div class="logo-mark" style="width:64px;height:64px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-size:1.8rem">👨‍🏫</div>
+        <strong><%= t.name %></strong><div class="muted small"><%= t.n %> دورة</div>
+      </a>
+    <% } %>
+  </div>
+</div></section>
+<% } %>
+<%- include('../partials/foot') %>

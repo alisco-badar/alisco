@@ -1,0 +1,39 @@
+<%- include('../partials/admin_head') %>
+<%- include('../partials/course_tabs') %>
+<div class="row between mb">
+  <div class="muted small">📝 <%= counts.quizzes %> اختبار · ✅ <%= counts.assignments %> واجب · 👥 <%= counts.students %> طالب</div>
+  <a class="btn" href="/admin/courses/<%= course.id %>/lessons/new">+ إضافة درس</a>
+</div>
+<% if (!sections.length) { %><div class="card"><%- include('../partials/empty', { text: 'أضف وحدة لتبدأ بإضافة الدروس.', icon: '🗂️' }) %></div><% } %>
+<% sections.forEach((s, si) => { %>
+  <div class="section-box">
+    <div class="head">
+      <strong class="grow">🗂️ <%= s.title %> <span class="muted small">(<%= s.lessons.length %> درس)</span></strong>
+      <details class="inline-edit"><summary class="btn secondary sm">تعديل الاسم</summary>
+        <form method="post" action="/admin/sections/<%= s.id %>" class="row mt"><%- include('../partials/csrf') %><input name="title" value="<%= s.title %>" required style="width:220px"><button class="btn sm">حفظ</button></form>
+      </details>
+      <form method="post" action="/admin/sections/<%= s.id %>/move"><%- include('../partials/csrf') %><input type="hidden" name="dir" value="up"><button class="icon-btn" title="لأعلى" <%= si === 0 ? 'disabled' : '' %>>▲</button></form>
+      <form method="post" action="/admin/sections/<%= s.id %>/move"><%- include('../partials/csrf') %><input type="hidden" name="dir" value="down"><button class="icon-btn" title="لأسفل" <%= si === sections.length - 1 ? 'disabled' : '' %>>▼</button></form>
+      <form method="post" action="/admin/sections/<%= s.id %>/delete" data-confirm="حذف الوحدة وكل دروسها؟"><%- include('../partials/csrf') %><button class="icon-btn" title="حذف">🗑</button></form>
+    </div>
+    <% s.lessons.forEach((l, li) => { const icon = { video: '🎬', pdf: '📄', text: '📝', live: '📡' }[l.type]; %>
+      <div class="lesson-row">
+        <span><%= icon %></span>
+        <a class="t" href="/admin/lessons/<%= l.id %>"><%= l.title %></a>
+        <% if (l.free_preview) { %><span class="badge ok">معاينة مجانية</span><% } %>
+        <% if (l.type === 'live' && l.live_at) { %><span class="badge primary"><%= fmtDate(l.live_at, true) %></span><% } %>
+        <% if (l.type === 'video' && !l.video_url && !l.file_path) { %><span class="badge warn">بدون فيديو</span><% } %>
+        <form method="post" action="/admin/lessons/<%= l.id %>/move"><%- include('../partials/csrf') %><input type="hidden" name="dir" value="up"><button class="icon-btn" <%= li === 0 ? 'disabled' : '' %>>▲</button></form>
+        <form method="post" action="/admin/lessons/<%= l.id %>/move"><%- include('../partials/csrf') %><input type="hidden" name="dir" value="down"><button class="icon-btn" <%= li === s.lessons.length - 1 ? 'disabled' : '' %>>▼</button></form>
+        <a class="icon-btn" style="display:grid;place-items:center" href="/learn/<%= course.id %>/lessons/<%= l.id %>" target="_blank" title="معاينة">👁</a>
+        <a class="icon-btn" style="display:grid;place-items:center" href="/admin/lessons/<%= l.id %>" title="تعديل">✏️</a>
+        <form method="post" action="/admin/lessons/<%= l.id %>/delete" data-confirm="حذف الدرس؟"><%- include('../partials/csrf') %><button class="icon-btn" title="حذف">🗑</button></form>
+      </div>
+    <% }) %>
+    <div class="lesson-row"><a class="small" href="/admin/courses/<%= course.id %>/lessons/new?section=<%= s.id %>">+ درس في هذه الوحدة</a></div>
+  </div>
+<% }) %>
+<form method="post" action="/admin/courses/<%= course.id %>/sections" class="card row"><%- include('../partials/csrf') %>
+  <input name="title" placeholder="اسم الوحدة الجديدة (مثال: الوحدة الثانية: الكسور)" required style="flex:1;min-width:220px"><button class="btn secondary">+ إضافة وحدة</button>
+</form>
+<%- include('../partials/admin_foot') %>

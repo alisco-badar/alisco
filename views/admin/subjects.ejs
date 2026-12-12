@@ -1,0 +1,19 @@
+<%- include('../partials/admin_head') %>
+<form method="post" action="/admin/subjects" class="card row"><%- include('../partials/csrf') %>
+  <input name="icon" placeholder="📘" style="width:70px;text-align:center" maxlength="8">
+  <input name="name" placeholder="اسم المادة (مثال: الرياضيات)" required style="flex:1;min-width:200px">
+  <button class="btn">+ إضافة مادة</button>
+</form>
+<div class="card" style="padding:0">
+  <% if (!subjects.length) { %><%- include('../partials/empty', { text: 'لا توجد مواد. أضف المواد لتصنيف الدورات.', icon: '🏷️' }) %><% } %>
+  <% for (const s of subjects) { %>
+    <div class="lesson-row">
+      <form method="post" action="/admin/subjects/<%= s.id %>" class="row grow"><%- include('../partials/csrf') %>
+        <input name="icon" value="<%= s.icon %>" style="width:70px;text-align:center" maxlength="8"><input name="name" value="<%= s.name %>" required style="flex:1;min-width:160px">
+        <span class="muted small"><%= s.n %> دورة</span><button class="btn secondary sm">حفظ</button>
+      </form>
+      <form method="post" action="/admin/subjects/<%= s.id %>/delete" data-confirm="حذف المادة؟ (لن تُحذف الدورات)"><%- include('../partials/csrf') %><button class="icon-btn">🗑</button></form>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/admin_foot') %>

@@ -1,0 +1,35 @@
+<%- include('../partials/admin_head') %>
+<p><a href="/admin/courses/<%= course.id %>">→ العودة إلى <%= course.title %></a></p>
+<form method="post" action="<%= lesson.id ? '/admin/lessons/' + lesson.id : '/admin/courses/' + course.id + '/lessons' %>" enctype="multipart/form-data" class="card" id="lessonForm"><%- include('../partials/csrf') %>
+  <div class="field"><label>نوع الدرس</label>
+    <div class="type-pills">
+      <% for (const [v, l] of [['video', '🎬 فيديو'], ['pdf', '📄 ملف PDF'], ['text', '📝 نص / شرح'], ['live', '📡 محاضرة مباشرة']]) { %>
+        <label><input type="radio" name="type" value="<%= v %>" <%= lesson.type === v ? 'checked' : '' %>><span><%= l %></span></label>
+      <% } %>
+    </div></div>
+  <div class="grid-2">
+    <div class="field"><label for="title">عنوان الدرس *</label><input id="title" name="title" value="<%= lesson.title || '' %>" required></div>
+    <div class="field"><label for="section_id">الوحدة</label><select id="section_id" name="section_id"><% for (const s of sections) { %><option value="<%= s.id %>" <%= s.id === lesson.section_id ? 'selected' : '' %>><%= s.title %></option><% } %></select></div>
+  </div>
+  <div data-show="video live">
+    <div class="field"><label for="video_url">رابط الفيديو <span data-show="live" class="muted">(تسجيل المحاضرة بعد انتهائها)</span></label><input id="video_url" type="url" name="video_url" value="<%= lesson.video_url || '' %>" dir="ltr" placeholder="https://youtu.be/...">
+      <div class="hint">يدعم YouTube (يُفضّل «غير مُدرج»)، Vimeo، Google Drive، أو رابط مباشر لملف mp4.</div></div>
+  </div>
+  <div data-show="live" class="grid-2">
+    <div class="field"><label for="live_at">موعد المحاضرة (بتوقيت مسقط)</label><input id="live_at" type="datetime-local" name="live_at" value="<%= isoToLocalInput(lesson.live_at) %>"></div>
+    <div class="field"><label for="live_url">رابط الانضمام</label><input id="live_url" type="url" name="live_url" value="<%= lesson.live_url || '' %>" dir="ltr" placeholder="Zoom / Google Meet / Teams"></div>
+  </div>
+  <div class="field"><label for="file"><span data-show="video">أو ارفع ملف الفيديو (mp4)</span><span data-show="pdf">ملف PDF *</span><span data-show="text live">مرفق (اختياري)</span></label>
+    <input id="file" type="file" name="file">
+    <% if (lesson.file_path) { %><div class="hint">الملف الحالي: <a href="<%= fileUrl(lesson.file_path) %>" target="_blank">فتح</a> <label class="check" style="display:inline-flex"><input type="checkbox" name="remove_file" value="1"> حذف</label></div><% } %></div>
+  <div class="field"><label for="content">شرح / ملاحظات الدرس</label><textarea id="content" name="content" rows="8"><%= lesson.content || '' %></textarea></div>
+  <div class="grid-2">
+    <div class="field"><label for="duration">المدة (دقائق)</label><input id="duration" type="number" min="0" name="duration" value="<%= lesson.duration || '' %>"></div>
+    <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="free_preview" value="1" <%= lesson.free_preview ? 'checked' : '' %>> معاينة مجانية (يراها الجميع بدون اشتراك)</label></div>
+  </div>
+  <div class="row">
+    <button class="btn"><%= lesson.id ? 'حفظ الدرس' : 'إضافة الدرس' %></button>
+    <% if (!lesson.id) { %><button class="btn secondary" name="another" value="1">إضافة وإنشاء درس آخر</button><% } %>
+  </div>
+</form>
+<%- include('../partials/admin_foot') %>

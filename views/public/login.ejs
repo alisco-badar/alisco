@@ -1,0 +1,12 @@
+<%- include('../partials/head') %>
+<div class="container"><div class="card auth">
+  <h2 class="center">تسجيل الدخول</h2>
+  <form method="post" action="/login"><%- include('../partials/csrf') %>
+    <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" name="email" value="<%= email %>" required autofocus dir="ltr"></div>
+    <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" name="password" required dir="ltr"></div>
+    <button class="btn block">دخول</button>
+  </form>
+  <% if (settings.allow_registration === '1') { %><p class="center mt">ليس لديك حساب؟ <a href="/register">أنشئ حساباً</a></p><% } %>
+  <p class="center small muted">نسيت كلمة المرور؟ تواصل مع الإدارة لإعادة تعيينها.</p>
+</div></div>
+<%- include('../partials/foot') %>

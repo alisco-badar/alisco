@@ -1,0 +1,36 @@
+<%- include('../partials/admin_head') %>
+<form method="post" action="/admin/settings" enctype="multipart/form-data"><%- include('../partials/csrf') %>
+  <div class="card">
+    <h3>الهوية</h3>
+    <div class="grid-2">
+      <div class="field"><label>اسم المنصة</label><input name="site_name" value="<%= settings.site_name %>" required></div>
+      <div class="field"><label>الشعار النصّي (Tagline)</label><input name="tagline" value="<%= settings.tagline %>"></div>
+    </div>
+    <div class="grid-3">
+      <div class="field"><label>اللون الأساسي</label><input type="color" name="primary_color" value="<%= settings.primary_color %>"></div>
+      <div class="field"><label>اللون الثانوي</label><input type="color" name="accent_color" value="<%= settings.accent_color %>"></div>
+      <div class="field"><label>الشعار (Logo)</label><input type="file" name="logo" accept="image/*">
+        <% if (settings.logo) { %><div class="row mt"><img src="<%= fileUrl(settings.logo) %>" style="height:48px"><label class="check"><input type="checkbox" name="remove_logo" value="1"> حذف</label></div><% } %></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>التواصل والدفع</h3>
+    <div class="grid-3">
+      <div class="field"><label>واتساب</label><input name="contact_whatsapp" value="<%= settings.contact_whatsapp %>" dir="ltr" placeholder="+968 9XXXXXXX"></div>
+      <div class="field"><label>الهاتف</label><input name="contact_phone" value="<%= settings.contact_phone %>" dir="ltr"></div>
+      <div class="field"><label>البريد</label><input name="contact_email" value="<%= settings.contact_email %>" dir="ltr"></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>العملة</label><input name="currency" value="<%= settings.currency %>"></div>
+      <div class="field"><label>نص التذييل</label><input name="footer_text" value="<%= settings.footer_text %>"></div>
+    </div>
+    <div class="field"><label>طريقة الدفع (تظهر في صفحة كل دورة مدفوعة)</label><textarea name="payment_instructions" rows="3"><%= settings.payment_instructions %></textarea></div>
+  </div>
+  <div class="card">
+    <h3>الدراسة والتسجيل</h3>
+    <div class="field"><label>الصفوف الدراسية (افصل بينها بفاصلة)</label><input name="grades" value="<%= settings.grades %>"></div>
+    <label class="check"><input type="checkbox" name="allow_registration" value="1" <%= settings.allow_registration === '1' ? 'checked' : '' %>> السماح للطلاب بإنشاء حسابات بأنفسهم</label>
+  </div>
+  <button class="btn">حفظ الإعدادات</button>
+</form>
+<%- include('../partials/admin_foot') %>

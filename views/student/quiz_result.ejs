@@ -1,0 +1,23 @@
+<%- include('../partials/head') %>
+<%- include('../partials/learn_head') %>
+<% const pct = attempt.total ? Math.round(attempt.score / attempt.total * 100) : 0; %>
+<div class="container section" style="padding-top:24px;max-width:820px">
+  <div class="card center">
+    <div class="score-ring" style="--p:<%= pct %>"><%= pct %>%</div>
+    <h2><%= pct >= 90 ? 'ممتاز! 🌟' : pct >= 70 ? 'أحسنت! 👏' : pct >= 50 ? 'جيد، واصل 💪' : 'راجع الدروس وحاول مجدداً 📚' %></h2>
+    <p class="muted"><%= attempt.score %> إجابة صحيحة من <%= attempt.total %> · <%= fmtDate(attempt.created_at, true) %></p>
+    <div class="row" style="justify-content:center"><a class="btn secondary" href="/learn/<%= course.id %>/quizzes">كل الاختبارات</a><a class="btn" href="/learn/<%= course.id %>/quizzes/<%= quiz.id %>">إعادة المحاولة</a></div>
+  </div>
+  <h3 class="mt2">مراجعة الإجابات</h3>
+  <% quiz.questions.forEach((q, i) => { const a = answers[q.id]; %>
+    <div class="question">
+      <div class="q-text"><%= i + 1 %>. <%= q.text %> <%= a === q.correct_index ? '✅' : '❌' %></div>
+      <% q.options.forEach((o, j) => { %>
+        <div class="option <%= j === q.correct_index ? 'correct' : (j === a ? 'wrong' : '') %>"><%= j === q.correct_index ? '✔' : (j === a ? '✘' : '○') %> <span><%= o %></span></div>
+      <% }) %>
+      <% if (a == null) { %><div class="muted small">لم تُجِب على هذا السؤال.</div><% } %>
+      <% if (q.explanation) { %><div class="flash info small pre">💡 <%= q.explanation %></div><% } %>
+    </div>
+  <% }) %>
+</div>
+<%- include('../partials/foot') %>

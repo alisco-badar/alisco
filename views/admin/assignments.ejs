@@ -1,0 +1,21 @@
+<%- include('../partials/admin_head') %>
+<%- include('../partials/course_tabs') %>
+<details class="card" <%= assignments.length ? '' : 'open' %>>
+  <summary class="btn" style="width:fit-content">+ واجب جديد</summary>
+  <form method="post" action="/admin/courses/<%= course.id %>/assignments" enctype="multipart/form-data" class="mt"><%- include('../partials/csrf') %>
+    <%- include('../partials/assignment_fields', { a: { max_score: 10 } }) %>
+    <button class="btn">إضافة الواجب</button>
+  </form>
+</details>
+<div class="card table-wrap" style="padding:0">
+  <% if (!assignments.length) { %><%- include('../partials/empty', { text: 'لا توجد واجبات.', icon: '✅' }) %><% } else { %>
+  <table>
+    <tr><th>الواجب</th><th>آخر موعد</th><th>التسليمات</th><th>بانتظار التصحيح</th><th></th></tr>
+    <% for (const a of assignments) { %>
+      <tr><td><a href="/admin/assignments/<%= a.id %>"><strong><%= a.title %></strong></a></td><td><%= a.due_at ? fmtDate(a.due_at, true) : '—' %></td><td><%= a.subs %></td>
+        <td><% if (a.pending) { %><span class="badge warn"><%= a.pending %></span><% } else { %>0<% } %></td>
+        <td><a class="btn sm" href="/admin/assignments/<%= a.id %>">فتح والتصحيح</a></td></tr>
+    <% } %>
+  </table><% } %>
+</div>
+<%- include('../partials/admin_foot') %>

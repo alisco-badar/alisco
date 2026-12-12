@@ -1,0 +1,16 @@
+<%- include('../partials/head') %>
+<div class="container section" style="max-width:640px">
+  <h1>حسابي</h1>
+  <form method="post" class="card"><%- include('../partials/csrf') %>
+    <div class="field"><label for="name">الاسم</label><input id="name" name="name" value="<%= user.name %>" required></div>
+    <div class="field"><label>البريد الإلكتروني</label><input value="<%= user.email %>" disabled dir="ltr"></div>
+    <div class="field"><label for="phone">الهاتف</label><input id="phone" name="phone" value="<%= user.phone || '' %>" dir="ltr"></div>
+    <h3 class="mt2">تغيير كلمة المرور</h3>
+    <div class="grid-2">
+      <div class="field"><label for="cp">الحالية</label><input id="cp" type="password" name="current_password" dir="ltr"></div>
+      <div class="field"><label for="np">الجديدة</label><input id="np" type="password" name="new_password" minlength="8" dir="ltr"></div>
+    </div>
+    <button class="btn">حفظ</button>
+  </form>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,20 @@
+<%- include('../partials/head') %>
+<%- include('../partials/learn_head') %>
+<div class="container section" style="padding-top:24px;max-width:760px">
+  <div class="card center">
+    <div style="font-size:3rem">📝</div>
+    <h2><%= quiz.title %></h2>
+    <% if (quiz.description) { %><p class="muted pre"><%= quiz.description %></p><% } %>
+    <div class="course-meta" style="justify-content:center"><span>❓ <%= quiz.questions.length %> سؤال</span><% if (quiz.time_limit) { %><span>⏱️ <%= quiz.time_limit %> دقيقة</span><% } %><span>🔁 <%= quiz.max_attempts ? quiz.max_attempts + ' محاولات' : 'محاولات غير محدودة' %></span></div>
+    <% if (!quiz.published) { %><p class="badge warn mt">غير منشور (معاينة للإدارة)</p><% } %>
+    <% if (blocked) { %><p class="flash error">استنفدت عدد المحاولات المسموح.</p>
+    <% } else if (!quiz.questions.length) { %><p class="muted mt">لا توجد أسئلة بعد.</p>
+    <% } else { %><a class="btn mt" href="?start=1">ابدأ الآن</a><% } %>
+  </div>
+  <% if (attempts.length) { %>
+    <div class="card"><h3>محاولاتك السابقة</h3>
+      <ul class="list"><% for (const a of attempts) { %><li><span><%= fmtDate(a.created_at, true) %></span><span class="row"><span class="badge <%= a.score * 2 >= a.total ? 'ok' : 'err' %>"><%= a.score %>/<%= a.total %></span><a class="small" href="/learn/<%= course.id %>/attempts/<%= a.id %>">المراجعة</a></span></li><% } %></ul>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>
