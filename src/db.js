@@ -6,6 +6,9 @@ const bcrypt = require('bcryptjs');
 const { dataDir } = require('./paths');
 fs.mkdirSync(dataDir, { recursive: true });
 const db = new Database(path.join(dataDir, 'platform.db'));
+// Hostinger runs one process per hostname (example.com and www.example.com),
+// so two processes may write at once: wait for the lock instead of failing.
+db.pragma('busy_timeout = 10000');
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
@@ -219,11 +222,13 @@ function ensureAdmin() {
   if (count > 0) return null;
   const email = process.env.ADMIN_EMAIL || 'admin@example.com';
   const password = process.env.ADMIN_PASSWORD || 'admin12345';
-  db.prepare("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')").run(
+  // OR IGNORE: if the other process created it first, don't crash.
+  const r = db.prepare("INSERT OR IGNORE INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')").run(
     'مدير المنصة',
     email,
     bcrypt.hashSync(password, 10)
   );
+  if (!r.changes) return null;
   return { email, password, fromEnv: Boolean(process.env.ADMIN_PASSWORD) };
 }
 

@@ -35,11 +35,9 @@ app.use(express.urlencoded({ extended: false, limit: '2mb' }));
 app.use(express.json({ limit: '1mb' }));
 
 const secret = process.env.SESSION_SECRET || (() => {
-  const row = db.prepare("SELECT value FROM settings WHERE key = '_session_secret'").get();
-  if (row) return row.value;
-  const s = crypto.randomBytes(32).toString('hex');
-  db.prepare("INSERT INTO settings (key, value) VALUES ('_session_secret', ?)").run(s);
-  return s;
+  // Shared by every process: create once, then always read the stored one.
+  db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('_session_secret', ?)").run(crypto.randomBytes(32).toString('hex'));
+  return db.prepare("SELECT value FROM settings WHERE key = '_session_secret'").get().value;
 })();
 
 app.use(

@@ -44,29 +44,38 @@ npm start        # ثم افتح http://localhost:3000
 - طالب: `student@example.com`
 - كود تفعيل تجريبي: `DEMO-CODE-0001`
 
-## الرفع على هوستنجر (خطة Business أو Cloud)
+## الرفع على هوستنجر (كل خطط Web و Cloud)
 
-1. من لوحة هوستنجر: **Websites ← Add website / Create site ← Node.js Web App**، ثم اختر الاستيراد من **GitHub** واختر المستودع والفرع.
-2. إعدادات البناء:
-   - Framework: **Express** (أو Other)
-   - Node version: **22** (أو 20)
+حسب دليل هوستنجر الرسمي لتطبيقات Node.js:
+
+1. **Websites ← Create site ← Web App**، ثم اختر النطاق.
+   النطاق الذي عليه موقع WordPress أو PHP حالياً لا يمكن تحويله، فاستخدم نطاقاً جديداً أو نطاقاً فرعياً.
+2. **Import your Git repository ← Connect with GitHub**، ثم اختر المستودع `alisco-badar/alisco`.
+3. في **Build and output settings**:
+   - Framework preset: `Express` (أو `Other`)
+   - Branch: الفرع الذي فيه الكود
+   - Build Node version: `22`
+   - Runtime: `Node.js`
+   - Package manager: `npm`
+   - Build command: بدون (None)
    - Entry file: `src/server.js`
-   - Start command: `npm start`
-3. أضف متغيرات البيئة (Environment variables):
+4. في **Environment Variables**: هوستنجر يكتشف أسماء المتغيرات من الكود تلقائياً. املأ هذه فقط واترك البقية فارغة:
 
    | المتغير | القيمة |
    |---|---|
-   | `STORAGE_DIR` | `~/nukhba-data` ← مهم جداً: قاعدة البيانات والملفات خارج مجلد الكود فلا تُحذف عند إعادة النشر |
+   | `STORAGE_DIR` | `~/nukhba-data` ← **ضروري** |
    | `ADMIN_EMAIL` | بريدك |
    | `ADMIN_PASSWORD` | كلمة مرور قوية |
-   | `SESSION_SECRET` | نص عشوائي طويل |
    | `COOKIE_SECURE` | `1` |
 
-4. انشر (Deploy)، ثم اربط النطاق وفعّل SSL من اللوحة.
-5. ادخل على `/login` بالبريد وكلمة المرور، وغيّر الاسم والشعار من «الإعدادات».
+   **لماذا `STORAGE_DIR` ضروري؟** كل نشر جديد ينشئ مجلداً جديداً داخل `hbuilds/`، ويحذف هوستنجر المجلدات القديمة. لو بقيت قاعدة البيانات داخل مجلد الكود لضاعت بيانات الطلاب.
+5. اضغط **Deploy** وتابع سجل البناء (Build logs)، ثم ادخل على `/login`.
 
-كل `git push` على الفرع يعيد النشر تلقائياً، والبيانات تبقى في `~/nukhba-data`.
-انسخ هذا المجلد احتياطياً من «مدير الملفات» بشكل دوري.
+**ملاحظات من حدود هوستنجر:**
+- يُلغى أي طلب يتجاوز 120 ثانية. لذلك ارفع الفيديوهات الكبيرة على YouTube كـ«غير مُدرج» وضع رابطها في الدرس، بدلاً من رفع الملف نفسه.
+- هوستنجر يشغّل نسختين من التطبيق (مع `www` وبدونه)، والمنصة مهيّأة لتشاركا قاعدة البيانات نفسها بأمان.
+- الأخطاء أثناء التشغيل تجدها في `domains/<النطاق>/hbuilds/current/nodejs/stderr.log`.
+- كل `git push` يعيد النشر تلقائياً، والبيانات تبقى في `~/nukhba-data`. انسخ هذا المجلد احتياطياً من «مدير الملفات» بشكل دوري.
 
 ## الرفع على استضافة أخرى
 
